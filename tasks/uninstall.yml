@@ -65,6 +65,7 @@
               {{ radarr_container_network }}
           register: radarr_network_deletion_result
           changed_when: radarr_container_network in radarr_network_deletion_result.stdout
+          failed_when: radarr_network_deletion_result.rc != 0 and 'not found' not in radarr_network_deletion_result.stderr
 
 - name: Check existence of Radarr local data path
   ansible.builtin.stat:
