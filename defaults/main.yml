@@ -37,6 +37,13 @@ radarr_container_image_registry_prefix: "{{ radarr_container_image_registry_pref
 radarr_container_image_registry_prefix_upstream: "{{ radarr_container_image_registry_prefix_upstream_default }}"
 radarr_container_image_registry_prefix_upstream_default: ghcr.io/
 
+radarr_container_image_self_build: false
+radarr_container_image_self_build_name: "linuxserver/radarr:{{ radarr_container_image_self_build_repo_version }}"
+radarr_container_image_self_build_repo: "https://github.com/linuxserver/docker-radarr.git"
+radarr_container_image_self_build_repo_version: "master"
+radarr_container_image_self_build_src_files_path: "{{ radarr_base_path }}/docker-src"
+radarr_container_image_self_build_dockerfile: "{{ 'Dockerfile' if radarr_architecture == 'amd64' else 'Dockerfile.aarch64' }}"  # arm32 is not supported
+
 # The base container network. It will be auto-created by this role if it doesn't exist already.
 radarr_container_network: "{{ radarr_identifier }}"
 
