@@ -44,12 +44,12 @@
     # here rather than read back out of the inventory, so that a verify run
     # compares the running container against something stated, not against
     # whatever the scenario happens to say at the time.
-    radarr_expected_uid: 1873
-    radarr_expected_gid: 1873
-    radarr_expected_hostname: radarr.molecule.local
-    radarr_expected_path_prefix: /radarr-ui
-    radarr_expected_timezone: Asia/Tokyo
-    radarr_expected_timezone_abbreviation: JST
+    radarr_verify_uid: 1873
+    radarr_verify_gid: 1873
+    radarr_verify_hostname: radarr.molecule.local
+    radarr_verify_path_prefix: /radarr-ui
+    radarr_verify_timezone: Asia/Tokyo
+    radarr_verify_timezone_abbreviation: JST
 
     radarr_verify_units:
       - radarr.service
@@ -217,9 +217,9 @@
         - name: Assert that the role's uid and gid reached the container
           ansible.builtin.assert:
             that:
-              - radarr_container.Config.User == (radarr_expected_uid | string) ~ ':' ~ (radarr_expected_gid | string)
-              - ('PUID=' ~ radarr_expected_uid) in radarr_container.Config.Env
-              - ('PGID=' ~ radarr_expected_gid) in radarr_container.Config.Env
+              - radarr_container.Config.User == (radarr_verify_uid | string) ~ ':' ~ (radarr_verify_gid | string)
+              - ('PUID=' ~ radarr_verify_uid) in radarr_container.Config.Env
+              - ('PGID=' ~ radarr_verify_gid) in radarr_container.Config.Env
             fail_msg: >-
               The container runs as {{ radarr_container.Config.User }}
               with {{ radarr_container.Config.Env | select('match', 'P[UG]ID=') | list }}
@@ -228,9 +228,9 @@
         - name: Assert that the role's timezone reached the container environment
           ansible.builtin.assert:
             that:
-              - ('TZ=' ~ radarr_expected_timezone) in radarr_container.Config.Env
-            fail_msg: "templates/env.j2 did not put TZ={{ radarr_expected_timezone }} on the container"
-            success_msg: "The container environment carries TZ={{ radarr_expected_timezone }}"
+              - ('TZ=' ~ radarr_verify_timezone) in radarr_container.Config.Env
+            fail_msg: "templates/env.j2 did not put TZ={{ radarr_verify_timezone }} on the container"
+            success_msg: "The container environment carries TZ={{ radarr_verify_timezone }}"
 
         - name: Assert that the container image is the pinned version
           ansible.builtin.assert:
@@ -291,11 +291,11 @@
           ansible.builtin.assert:
             that:
               - radarr_container.Config.Labels['traefik.enable'] == 'true'
-              - radarr_container.Config.Labels['traefik.http.routers.radarr.rule'] == 'Host(`' ~ radarr_expected_hostname ~ '`) && PathPrefix(`' ~ radarr_expected_path_prefix ~ '`)'
+              - radarr_container.Config.Labels['traefik.http.routers.radarr.rule'] == 'Host(`' ~ radarr_verify_hostname ~ '`) && PathPrefix(`' ~ radarr_verify_path_prefix ~ '`)'
               - "'traefik.http.middlewares.radarr-strip-prefix.stripprefix.prefixes' not in radarr_container.Config.Labels"
               - radarr_container.Config.Labels['traefik.http.services.radarr.loadbalancer.server.port'] == '17878'
             fail_msg: "The Traefik labels are not what templates/labels.j2 should have produced: {{ radarr_container.Config.Labels }}"
-            success_msg: "The Traefik labels route {{ radarr_expected_hostname }}{{ radarr_expected_path_prefix }} to port 17878"
+            success_msg: "The Traefik labels route {{ radarr_verify_hostname }}{{ radarr_verify_path_prefix }} to port 17878"
 
         # Radarr's web UI builds every asset and API URL from these, so they must
         # carry the prefix Traefik routes on.
@@ -311,13 +311,13 @@
         - name: Assert that Radarr serves itself under the configured path prefix
           ansible.builtin.assert:
             that:
-              - radarr_initialize_json.urlBase == radarr_expected_path_prefix
-              - radarr_initialize_json.apiRoot == radarr_expected_path_prefix ~ '/api/v3'
+              - radarr_initialize_json.urlBase == radarr_verify_path_prefix
+              - radarr_initialize_json.apiRoot == radarr_verify_path_prefix ~ '/api/v3'
             fail_msg: >-
               Radarr hands its web UI the URL base {{ radarr_initialize_json.urlBase | default('none') }}
               and the API root {{ radarr_initialize_json.apiRoot | default('none') }},
-              not ones under {{ radarr_expected_path_prefix }}
-            success_msg: "Radarr serves its web UI and API under {{ radarr_expected_path_prefix }}"
+              not ones under {{ radarr_verify_path_prefix }}
+            success_msg: "Radarr serves its web UI and API under {{ radarr_verify_path_prefix }}"
           vars:
             radarr_initialize_json: "{{ radarr_initialize.content | from_json }}"
 
@@ -334,13 +334,13 @@
         - name: Assert that the Radarr process runs in the role's timezone, as the role's user
           ansible.builtin.assert:
             that:
-              - radarr_process_identity.stdout_lines[0] == radarr_expected_timezone_abbreviation
-              - radarr_process_identity.stdout_lines[1] == radarr_expected_uid | string
-              - radarr_process_identity.stdout_lines[2] == radarr_expected_gid | string
+              - radarr_process_identity.stdout_lines[0] == radarr_verify_timezone_abbreviation
+              - radarr_process_identity.stdout_lines[1] == radarr_verify_uid | string
+              - radarr_process_identity.stdout_lines[2] == radarr_verify_gid | string
             fail_msg: >-
               The container reports zone/uid/gid {{ radarr_process_identity.stdout_lines }},
-              expected [{{ radarr_expected_timezone_abbreviation }},
-              {{ radarr_expected_uid }}, {{ radarr_expected_gid }}]
+              expected [{{ radarr_verify_timezone_abbreviation }},
+              {{ radarr_verify_uid }}, {{ radarr_verify_gid }}]
             success_msg: >-
               The Radarr process runs in {{ radarr_process_identity.stdout_lines[0] }}
               as {{ radarr_process_identity.stdout_lines[1] }}:{{ radarr_process_identity.stdout_lines[2] }}
