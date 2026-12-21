@@ -17,6 +17,8 @@
     - { "old": "radarr_timezone", "new": "radarr_environment_variables_tz" }
     - { "old": "radarr_container_additional_environment_variables", "new": "radarr_environment_variables_additional_variables" }
     - { "old": "radarr_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
+    - { "old": "radarr_http_header_xss_protection", "new": "<removed> (deprecated; use radarr_http_header_content_security_policy instead)" }
+    - { "old": "radarr_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
 
 - name: Fail if required Radarr settings not defined
   ansible.builtin.fail:
